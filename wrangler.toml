@@ -1,22 +1,16 @@
-# Novellon — Cloudflare Pages configuration
-# The site deploys via GitHub -> Cloudflare Pages (see DEPLOYMENT.md).
-# This file is used by Wrangler for local Pages dev and as the source of
-# truth for the Pages project settings.
+# Novellon — Cloudflare configuration (OpenNext adapter)
+# Deployed via GitHub -> Cloudflare (Workers Builds). See DEPLOYMENT.md.
 
 name = "novellon"
+main = ".open-next/worker.js"
 compatibility_date = "2025-06-01"
 compatibility_flags = ["nodejs_compat"]
-pages_build_output_dir = ".vercel/output/static"
 
-# Environment variables are set in the Cloudflare Pages dashboard
-# (Settings -> Environment variables), NOT here. Required:
+[assets]
+directory = ".open-next/assets"
+binding = "ASSETS"
+
+# Environment variables are set in the Cloudflare dashboard
+# (Worker -> Settings -> Variables and Secrets), NOT here. Required:
 #   DATABASE_URL, AUTH_SECRET, ADMIN_EMAIL, ADMIN_PASSWORD_HASH,
-#   NEXT_PUBLIC_ADMIN_WHATSAPP, R2_ACCOUNT_ID, R2_ACCESS_KEY_ID,
-#   R2_SECRET_ACCESS_KEY, R2_BUCKET, R2_PUBLIC_BASE_URL
-#
-# Optional (Phase 3): bind a Hyperdrive config here so the app reaches
-# Neon/Supabase Postgres through Cloudflare's connection pooler:
-#
-# [[hyperdrive]]
-# binding = "HYPERDRIVE"
-# id = "<your-hyperdrive-config-id>"
+#   NEXT_PUBLIC_ADMIN_WHATSAPP
