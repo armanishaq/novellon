@@ -1,0 +1,289 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink-950: #060913;
+  --color-ink-900: #0a0f1e;
+  --color-ink-800: #101830;
+  --color-ink-700: #1a2444;
+  --color-gold-300: #ecd28a;
+  --color-gold-400: #ddba63;
+  --color-gold-500: #c9a44a;
+  --color-parchment: #f3ead3;
+  --font-display: var(--font-fraunces), "Georgia", serif;
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-urdu: var(--font-nastaliq), serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background:
+    radial-gradient(1200px 600px at 80% -10%, rgba(201, 164, 74, 0.12), transparent 60%),
+    radial-gradient(900px 500px at 10% 0%, rgba(38, 64, 140, 0.25), transparent 55%),
+    var(--color-ink-950);
+  color: #e9e4d8;
+  font-family: var(--font-sans);
+  min-height: 100vh;
+}
+
+[dir="rtl"] body,
+[lang="ur"] body {
+  font-family: var(--font-urdu);
+  line-height: 2.1;
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+[dir="rtl"] .font-display,
+[lang="ur"] .font-display {
+  font-family: var(--font-urdu);
+}
+
+.glass {
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.03));
+  border: 1px solid rgba(236, 210, 138, 0.18);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+}
+
+.gold-text {
+  background: linear-gradient(100deg, #f4e3ae 0%, #c9a44a 55%, #ecd28a 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.hairline {
+  border-color: rgba(236, 210, 138, 0.16);
+}
+
+.book-card-shadow {
+  box-shadow:
+    0 2px 6px rgba(0, 0, 0, 0.4),
+    0 18px 38px rgba(0, 0, 0, 0.5);
+}
+
+/* ------------------------------------------------------------------ */
+/* Phase 2 — motion tokens (animate skill: extend the system, don't     */
+/* fork it), glass edge light, themes, reader, shelves                  */
+/* ------------------------------------------------------------------ */
+
+:root {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+/* Glass: the rim of light (glassmorphism recipe — masked 1px ring,
+   bright top-left falling to a dim bottom-right). The interior of the
+   ring is masked out, so it never veils content. */
+.glass {
+  position: relative;
+  backdrop-filter: blur(16px) saturate(160%);
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+}
+.glass::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.5),
+    rgba(255, 255, 255, 0) 40%,
+    rgba(255, 255, 255, 0) 60%,
+    rgba(255, 255, 255, 0.16)
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+}
+@supports not (backdrop-filter: blur(1px)) {
+  .glass {
+    background: rgba(16, 22, 42, 0.88);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .glass {
+    background: #101830;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  .glass::before {
+    display: none;
+  }
+}
+
+/* Instant press feedback on every pressable (emil-design-eng). */
+.pressable {
+  transition: transform 160ms var(--ease-out), background-color 160ms ease, color 160ms ease;
+}
+.pressable:active {
+  transform: scale(0.97);
+}
+
+/* Header theme menu: origin-aware scale-in from its trigger. */
+.theme-menu {
+  opacity: 0;
+  visibility: hidden;
+  transform: scale(0.95) translateY(-4px);
+  transform-origin: top right;
+  transition:
+    opacity 180ms var(--ease-out),
+    transform 180ms var(--ease-out),
+    visibility 0s linear 180ms;
+}
+[dir="rtl"] .theme-menu {
+  transform-origin: top left;
+}
+.theme-menu[data-open] {
+  opacity: 1;
+  visibility: visible;
+  transform: scale(1) translateY(0);
+  transition:
+    opacity 180ms var(--ease-out),
+    transform 180ms var(--ease-out),
+    visibility 0s;
+}
+
+/* Route enter (page-transition: cheapest tool — a CSS animation on the
+   template wrapper; transform/opacity only). */
+.page-enter {
+  /* `backwards`, not `both`: after the animation the wrapper must return
+     to no-transform, or it becomes a containing block that breaks
+     ScrollTrigger pinning further down the page. */
+  animation: page-in 280ms var(--ease-out) backwards;
+}
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ------------------------------ Reader ------------------------------ */
+
+.reader-stage {
+  perspective: 1900px;
+  perspective-origin: 50% 42%;
+}
+.reader-leaf {
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+.reader-face {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.reader-face-back {
+  transform: rotateY(180deg);
+}
+/* The shade that sweeps across a turning leaf: an opacity animation on a
+   pre-painted gradient (60fps rule — never animate the shadow itself). */
+.leaf-shade {
+  animation: leaf-shade 560ms var(--ease-in-out) both;
+}
+@keyframes leaf-shade {
+  0% {
+    opacity: 0;
+  }
+  35% {
+    opacity: 0.55;
+  }
+  65% {
+    opacity: 0.4;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+.leaf-sheen {
+  animation: leaf-sheen 560ms var(--ease-in-out) both;
+}
+@keyframes leaf-sheen {
+  0% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 0.3;
+  }
+}
+
+/* Bookmark ribbon: drops in (transform) while its stitch line draws on
+   (svg-animation: pathLength=1 dashoffset, no measurement needed). */
+.ribbon-in {
+  animation: ribbon-in 480ms var(--ease-out) both;
+}
+@keyframes ribbon-in {
+  from {
+    transform: translateY(-112%);
+  }
+  60% {
+    transform: translateY(4%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+.ribbon-draw {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: ribbon-draw 500ms 120ms var(--ease-out) forwards;
+}
+@keyframes ribbon-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* ------------------------------ Shelves ----------------------------- */
+
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Themed shelf captions: covers are dark in every mood, but the caption
+   text under a cover follows the active theme (one system, three moods). */
+[data-theme="light"] .shelf-card > div:nth-child(2) h3,
+[data-theme="sepia"] .shelf-card > div:nth-child(2) h3 {
+  color: var(--th-ink);
+}
+[data-theme="light"] .shelf-card > div:nth-child(2) p,
+[data-theme="sepia"] .shelf-card > div:nth-child(2) p {
+  color: var(--th-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

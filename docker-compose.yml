@@ -1,0 +1,31 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: gdl-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: gdl
+      POSTGRES_PASSWORD: gdl
+      POSTGRES_DB: gdl
+    ports:
+      - "5432:5432"
+    volumes:
+      - gdl-pgdata:/var/lib/postgresql/data
+
+  # Optional: full-text / instant search read-model (Phase 3). The app runs
+  # without it today (Postgres FTS / in-memory fallback is used instead).
+  meilisearch:
+    image: getmeili/meilisearch:v1
+    container_name: gdl-meilisearch
+    restart: unless-stopped
+    profiles: ["search"]
+    environment:
+      MEILI_MASTER_KEY: gdl-dev-master-key
+    ports:
+      - "7700:7700"
+    volumes:
+      - gdl-meili:/meili_data
+
+volumes:
+  gdl-pgdata:
+  gdl-meili:
