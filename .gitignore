@@ -6,3 +6,5 @@ out/
 *.log
 .DS_Store
 src/db/migrations/meta/_journal.json.lock
+
+.open-next/
