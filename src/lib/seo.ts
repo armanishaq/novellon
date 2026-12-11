@@ -24,7 +24,8 @@ export function coverGradient(book: Pick<BookData, "title">): string {
 }
 
 export const siteUrl =
-  process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+  process.env.NEXT_PUBLIC_SITE_URL ??
+  "https://novellon.contact-astlabs.workers.dev";
 
 export const SITE_NAME = "Novellon";
 export const SITE_DESCRIPTION =
